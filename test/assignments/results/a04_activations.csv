@@ -1,0 +1,6 @@
+activation,final val acc,best val acc,epochs to 85%,sec/epoch,total sec
+sigmoid,0.8965,0.8965,8,0.116,2.33
+tanh,0.9246,0.9246,2,0.208,4.15
+relu,0.9302,0.9302,2,0.198,3.96
+leaky_relu,0.9294,0.9294,2,0.215,4.3
+elu,0.9179,0.9181,1,0.251,5.02

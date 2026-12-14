@@ -2,7 +2,7 @@
 
 45 questions, one correct answer each. Write your answers down (for example 1-B, 2-D), then check them with [mcq_answers.md](mcq_answers.md). Aim for 38 or more.
 
-The study page (`../study/exam_prep.html`) has 20 more questions, with explanations shown as you answer.
+The study page (`../exam_prep.html`) has 20 more questions, with explanations shown as you answer.
 
 ---
 

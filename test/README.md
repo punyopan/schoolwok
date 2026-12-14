@@ -6,13 +6,22 @@ Everything for the ว30263 exam, based on your slide sets 02 to 07: datasets, n
 
 ```
 test/
-├── ปัญญาประดิษฐ์_02 … _07.pdf   your teacher's slides
-├── exam_prep.html               study page (same as study/exam_prep.html)
+├── ปัญญาประดิษฐ์_02 … _07.pdf   your teacher's slides (on your laptop only, not on GitHub)
+├── digit-recognizer.zip         the MNIST data (on your laptop only; GitHub has aiiv/digit-recognizer.zip)
+├── exam_prep.html               interactive page: graphs, worked example, optimizer tool, 27-question quiz, formula sheet
 ├── study/
-│   ├── slide_notes.md           ★ summary of every slide set + the teacher's practice questions with answers
-│   ├── exam_prep.html           interactive page: graphs, worked example, optimizer tool, 27-question quiz, formula sheet
-│   ├── reference_code/          your week 4 code
-│   └── week4_results/           your activation and layer/node comparison results
+│   └── slide_notes.md           ★ summary of every slide set + the teacher's practice questions with answers
+├── assignments/                 ★ every slide's assignment (งาน), solved on the digit-recognizer data
+│   ├── README.md                what each one asks + the results
+│   ├── mnist_lab.py             shared code: data loader, network, SGD/Momentum/Adam, training loop
+│   ├── a02_read_mnist.py        ชุด 02: read the CSV, show a digit, cleansing + leakage checks
+│   ├── a03_neural_network.py    ชุด 03: shapes through each layer, backprop once, train (slide: 86%)
+│   ├── a04_activations.py       ชุด 04: compare activations (accuracy, epochs to 85%, sec/epoch)
+│   ├── a05_layers_nodes.py      ชุด 05: 1, 2, 3 layers × 10, 100 nodes
+│   ├── a06_lr_batch.py          ชุด 06: α 0.001–1 × batch 1, 16, full
+│   ├── a07_optimizers.py        ชุด 07: SGD, Momentum, Adam × α
+│   └── results/                 the tables (.csv) and graphs (.png) they make
+├── weekly_work/                 your own class code from week 3, week 4 and aiiv, with results
 ├── writing_test/
 │   ├── example_exam.md          2 mock papers: written (A), by hand (B), coding (C)
 │   ├── solutions/
@@ -39,6 +48,15 @@ test/
     ├── mcq_test.md              45 multiple-choice questions
     └── mcq_answers.md           answer key with reasons
 ```
+
+## Running the assignments
+
+```bash
+cd assignments
+python a02_read_mnist.py        # then a03 … a07
+```
+
+They find the data by themselves: an unzipped `test/digit-recognizer/` or `week4/digit-recognizer/` folder, or else straight from `test/digit-recognizer.zip` or `aiiv/digit-recognizer.zip`. They use plain NumPy, so no GPU is needed.
 
 ## How to practise writing code
 

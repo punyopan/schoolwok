@@ -8,6 +8,7 @@ Check your work:   python check.py p3          (fast, uses small random data)
 Then train it:     python p3_mnist_network.py  (needs the digit-recognizer data; dev acc should reach ~97%)
 """
 
+import zipfile
 from pathlib import Path
 
 import numpy as np
@@ -17,6 +18,17 @@ HERE = Path(__file__).resolve().parent
 DATA_DIR = HERE / "digit-recognizer"
 if not DATA_DIR.exists():
     DATA_DIR = HERE.parents[2] / "week4" / "digit-recognizer"
+ZIP = HERE.parents[1] / "digit-recognizer.zip"          # test/digit-recognizer.zip
+if not ZIP.exists():
+    ZIP = HERE.parents[2] / "aiiv" / "digit-recognizer.zip"
+
+
+def read_train_csv():
+    """train.csv from the unzipped folder, or straight out of the zip."""
+    if (DATA_DIR / "train.csv").exists():
+        return read_train_csv()
+    with zipfile.ZipFile(ZIP) as z, z.open("train.csv") as f:
+        return pd.read_csv(f)
 
 N_INPUT, N_HIDDEN, N_OUTPUT = 784, 128, 10
 LEARNING_RATE = 0.1
@@ -27,7 +39,7 @@ rng = np.random.default_rng(seed=0)
 
 
 def load_data():
-    data = pd.read_csv(DATA_DIR / "train.csv").to_numpy()
+    data = read_train_csv().to_numpy()
     data = data[rng.permutation(len(data))]
     dev, train = data[:1000], data[1000:]
     Y_dev, X_dev = dev[:, 0], dev[:, 1:].T / 255.0

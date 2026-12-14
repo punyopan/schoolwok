@@ -17,6 +17,7 @@ Run:  python q10_teacher_style_mnist.py      (about 2-3 minutes: every iteration
 Result here: 85% train, 87% dev after 500 iterations.
 """
 
+import zipfile
 from pathlib import Path
 
 import numpy as np
@@ -26,6 +27,17 @@ HERE = Path(__file__).resolve().parent
 DATA_DIR = HERE / "digit-recognizer"
 if not DATA_DIR.exists():
     DATA_DIR = HERE.parents[2] / "week4" / "digit-recognizer"
+ZIP = HERE.parents[1] / "digit-recognizer.zip"          # test/digit-recognizer.zip
+if not ZIP.exists():
+    ZIP = HERE.parents[2] / "aiiv" / "digit-recognizer.zip"
+
+
+def read_train_csv():
+    """train.csv from the unzipped folder, or straight out of the zip."""
+    if (DATA_DIR / "train.csv").exists():
+        return read_train_csv()
+    with zipfile.ZipFile(ZIP) as z, z.open("train.csv") as f:
+        return pd.read_csv(f)
 
 
 def ReLU(Z):
@@ -99,7 +111,7 @@ class NeuralNetwork:
 
 
 if __name__ == "__main__":
-    data = pd.read_csv(DATA_DIR / "train.csv").to_numpy()
+    data = read_train_csv().to_numpy()
     data = data[np.random.default_rng(0).permutation(len(data))]    # shuffle rows
     dev, train = data[:1000], data[1000:]
     X_dev, Y_dev = dev[:, 1:].T / 255.0, dev[:, 0]
