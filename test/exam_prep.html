@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Neural network exam prep</title>
+<meta name="claude:search" content="A study guide for an exam on activation functions, forward and back propagation, neural networks and deep learning. It has an interactive activation function plotter, a step-through backpropagation example, notes on datasets, loss functions, gradient descent and optimizers with a tool that runs SGD, Momentum and Adam, concept notes, a practice quiz with explanations, exam-style questions with model answers and a formula cheat sheet. Dark navy page with yellow and teal curves, like a revision notebook or flashcard set.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;800&family=Red+Hat+Mono:wght@400;500&family=Red+Hat+Text:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0b1433;--panel:#111c45;--line:#26336b;--ink:#eef1ff;--dim:#a9b3d9;--blue:#3b4fd8;--teal:#4fc1c6;--yel:#f7e463;--red:#e8452c;--ok:#4fc1c6}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;line-height:1.08;margin:0 0 .5em}
+h1{font-size:clamp(32px,5vw,52px);font-weight:800}
+h2{font-size:clamp(26px,3.4vw,38px);font-weight:800}
+h3{font-size:19px;font-weight:600;color:var(--yel)}
+p{margin:0 0 1em;max-width:70ch}
+a{color:var(--teal)}
+code,.m{font-family:"Red Hat Mono",ui-monospace,monospace;font-size:.93em}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.alt{background:#0f1a40}
+.lead{color:var(--dim);font-size:17px}
+nav{position:sticky;top:0;z-index:5;background:rgba(11,20,51,.94);border-bottom:1px solid var(--line);backdrop-filter:blur(6px)}
+nav .scroll{display:flex;gap:4px;max-width:1240px;margin:0 auto;padding:6px max(5vw,16px);scrollbar-width:none}
+nav a{color:var(--ink);text-decoration:none;padding:10px 12px;border-radius:8px;white-space:nowrap;font-weight:500}
+nav a:hover,nav a:focus-visible{background:var(--panel)}
+pre,.scroll{overflow-x:auto}.scroll a{flex:none}
+button,select,input{font:inherit}
+button{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:8px 14px;cursor:pointer}
+button:hover{border-color:var(--teal)}
+button[aria-pressed=true]{background:var(--yel);color:#0b1433;border-color:var(--yel);font-weight:700}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+input,select{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:6px 10px;font-size:16px;width:100%}
+input[type=range]{padding:0;accent-color:var(--yel);border:0}
+label{display:block;font-size:14px;color:var(--dim)}
+
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start;margin-top:24px}
+#plot{width:100%;height:clamp(280px,38vw,430px);display:block;background:var(--panel);border-radius:14px}
+.fns{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.readout{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;margin-top:10px}
+.read{font-family:"Red Hat Mono",monospace;font-size:15px}
+.read b{color:var(--yel);font-weight:500}.read i{color:var(--teal);font-style:normal}
+.info dl{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:8px 12px;margin:0}
+.info dt{color:var(--dim);font-size:14px;padding-top:2px}
+.info dd{margin:0}
+.info .f{font-family:"Red Hat Mono",monospace;color:var(--yel)}
+.info .d{font-family:"Red Hat Mono",monospace;color:var(--teal)}
+.tag{display:inline-block;font-size:13px;padding:2px 8px;border-radius:99px;background:var(--line);margin:2px 4px 2px 0}
+.tag.bad{background:#5a1f1a;color:#ffd3cb}.tag.good{background:#123f4a;color:#c9f3f5}
+
+/* tables */
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:"Red Hat Display",sans-serif;color:var(--dim);font-weight:600;font-size:14px}
+td:first-child{font-weight:700;white-space:nowrap}
+.tw{margin-top:18px}
+
+/* steps */
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2.5vw,32px);margin-top:20px}
+.step h3{display:flex;gap:10px;align-items:center}
+.step .n{width:30px;height:30px;border-radius:50%;background:var(--yel);color:#0b1433;display:grid;place-items:center;font-size:15px;font-weight:800;flex:none}
+.step:nth-child(2) .n{background:var(--red);color:#fff}.step:nth-child(3) .n{background:var(--teal)}
+.eq{font-family:"Red Hat Mono",monospace;font-size:15px;background:var(--panel);border-radius:10px;padding:12px 14px;margin:0 0 12px;line-height:1.75;overflow-x:auto;white-space:pre}
+.diagram{width:100%;max-width:980px;display:block;margin:10px auto 0}
+
+/* worked example */
+.we{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:clamp(18px,3vw,40px);margin-top:20px}
+.inputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px}
+.inputs .full{grid-column:1/-1}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.calc{display:grid;gap:4px}
+.row{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.6fr) auto;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);align-items:baseline}
+.row .k{font-family:"Red Hat Mono",monospace;color:var(--dim);font-size:14px}
+.row .v{font-family:"Red Hat Mono",monospace;font-weight:500;text-align:right;color:var(--yel)}
+.row.h{border:0;padding-top:16px;font-family:"Red Hat Display",sans-serif;font-weight:800;color:var(--teal);grid-template-columns:1fr}
+.row.h.b{color:var(--red)}
+#hist{font-family:"Red Hat Mono",monospace;font-size:14px;color:var(--dim);margin-top:10px}
+
+/* concepts */
+.cols{columns:2 380px;column-gap:clamp(24px,4vw,56px);margin-top:16px}
+.c{break-inside:avoid;margin-bottom:26px}
+.c p,.c ul{margin:0 0 .6em}
+.c ul{padding-left:1.2em}
+.c li{margin-bottom:3px}
+
+/* results */
+.res{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,3vw,48px);margin-top:20px}
+.bar{display:grid;grid-template-columns:8.5em minmax(0,1fr) 4.5em;gap:10px;align-items:center;margin:7px 0;font-size:15px}
+.bar .t{height:22px;background:var(--line);border-radius:4px;overflow:hidden}
+.bar .t span{display:block;height:100%;background:var(--teal);border-radius:4px}
+.bar.hi .t span{background:var(--yel)}.bar.lo .t span{background:var(--red)}
+.bar .val{font-family:"Red Hat Mono",monospace;text-align:right}
+.note{font-size:14px;color:var(--dim)}
+
+/* quiz */
+.score{font-family:"Red Hat Display",sans-serif;font-size:22px;font-weight:800;color:var(--yel)}
+.qz{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px clamp(20px,3vw,44px);margin-top:18px}
+.q p{font-weight:700;margin-bottom:.5em}
+.q .opts{display:grid;gap:6px}
+.q button{text-align:left;width:100%}
+.q button.right{background:#123f4a;border-color:var(--teal)}
+.q button.wrong{background:#5a1f1a;border-color:var(--red)}
+.q .ex{font-size:15px;color:var(--dim);margin-top:8px;display:none}
+.q.done .ex{display:block}
+
+/* short answers */
+details{border-bottom:1px solid var(--line);padding:6px 0}
+summary{cursor:pointer;font-weight:700;padding:10px 0;min-height:44px;list-style-position:outside;margin-left:1.1em}
+details div{padding:0 0 14px 1.1em;color:#d6dbf5}
+details div p{margin-bottom:.6em}
+
+.sheet{position:relative}
+.sheet button{position:absolute;top:10px;right:10px;min-height:36px;padding:4px 12px;font-size:14px}
+.sheet pre{background:var(--panel);border-radius:14px;padding:18px;font:14.5px/1.75 "Red Hat Mono",monospace;margin:14px 0 0;color:#dfe4ff}
+
+@media(max-width:860px){.hero,.we,.res,.qz,.steps{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--dim)}.stack td:empty{display:none}.row{grid-template-columns:minmax(0,1fr) auto}.row .k{grid-column:1/-1}.bar{grid-template-columns:7em minmax(0,1fr) 4em}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<nav><div class="scroll">
+<a href="#act">Activation functions</a><a href="#prop">Propagation</a><a href="#example">Worked example</a><a href="#data">Datasets</a><a href="#gd">Loss and gradient descent</a><a href="#opt">Optimizers</a><a href="#deep">Deep learning</a><a href="#results">Your results</a><a href="#quiz">Quiz</a><a href="#questions">Exam questions</a><a href="#sheet">Formula sheet</a>
+</div></nav>
+
+<section class="band" id="act"><div class="wrap">
+<h1>Activation functions decide what a network can learn</h1>
+<p class="lead">Without a non-linear activation, any stack of layers collapses into one linear function. Pick a function, then drag x to see its value (yellow) and its gradient (teal). The gradient is what backprop multiplies through every layer.</p>
+<div class="fns" id="fns" role="group" aria-label="Activation function"></div>
+<div class="hero">
+  <div>
+    <svg id="plot" role="img" aria-label="Plot of the selected activation function and its derivative"></svg>
+    <div class="readout">
+      <button id="dtog" aria-pressed="true">Show f′(x)</button>
+      <div><label for="xs">x = <span id="xv" class="m">1.00</span></label><input type="range" id="xs" min="-5" max="5" step="0.01" value="1"></div>
+    </div>
+    <p class="read" id="rd"></p>
+  </div>
+  <div class="info" id="info"></div>
+</div>
+
+<h2 style="margin-top:44px">Side by side</h2>
+<div class="tw"><table class="stack">
+<thead><tr><th>Function</th><th>Formula</th><th>Derivative</th><th>Range</th><th>Zero-centred</th><th>Main problem</th><th>Use it for</th></tr></thead>
+<tbody id="tbl"></tbody>
+</table></div>
+
+<div class="cols" style="margin-top:30px">
+<div class="c"><h3>Vanishing gradient</h3><p>Backprop multiplies one derivative per layer. Sigmoid's derivative is at most 0.25, so through 10 layers the gradient shrinks by at least 0.25¹⁰ ≈ 10⁻⁶. Early layers stop learning. Tanh (max 1, but saturates) is better; ReLU (exactly 1 for x &gt; 0) avoids it.</p></div>
+<div class="c"><h3>Saturation</h3><p>Sigmoid and tanh go flat for large |x|, so their derivative is ≈ 0 there. A neuron stuck in the flat part barely updates.</p></div>
+<div class="c"><h3>Dying ReLU</h3><p>If a ReLU unit's input is negative for every example, its output and gradient are both 0, so it never recovers. Causes: learning rate too high, bad init. Fixes: Leaky ReLU, ELU, lower learning rate, He init.</p></div>
+<div class="c"><h3>Why zero-centred helps</h3><p>Sigmoid outputs are always positive, so all weight gradients of the next layer share one sign and updates zig-zag. Tanh's outputs are centred on 0, which is why it usually trains faster than sigmoid.</p></div>
+<div class="c"><h3>Softmax for the output layer</h3><p>Turns K scores into probabilities that sum to 1: <code>softmax(z)ₖ = eᶻᵏ / Σⱼ eᶻʲ</code>. Subtract max(z) first for numerical stability; the result is unchanged. Paired with cross-entropy, the gradient is just <code>A − Y</code>.</p></div>
+<div class="c"><h3>Choosing quickly</h3><ul><li>Hidden layers: ReLU (default), Leaky ReLU / ELU if units die, GELU in transformers</li><li>Binary output: sigmoid + binary cross-entropy</li><li>Multi-class output: softmax + cross-entropy</li><li>Regression output: linear + MSE</li><li>RNN / LSTM gates: sigmoid and tanh</li></ul></div>
+</div>
+</div></section>
+
+<section class="band alt" id="prop"><div class="wrap">
+<h2>Propagation: forward computes, backward assigns blame, the optimizer updates</h2>
+<p class="lead">The network from your <code>train.py</code>: 784 pixels → 128 ReLU units → 10 softmax outputs, m examples per mini-batch as columns.</p>
+<svg class="diagram" viewBox="0 0 980 300" role="img" aria-label="Network diagram with forward pass left to right and backward pass right to left">
+<defs>
+<marker id="ay" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#f7e463"/></marker>
+<marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#e8452c"/></marker>
+</defs>
+<g id="net"></g>
+<g font-family="Red Hat Mono,monospace" font-size="15">
+<line x1="130" y1="34" x2="850" y2="34" stroke="#f7e463" stroke-width="2.5" marker-end="url(#ay)"/>
+<text x="490" y="22" fill="#f7e463" text-anchor="middle">forward: Z1 = W1·X + b1 → A1 = ReLU(Z1) → Z2 = W2·A1 + b2 → A2 = softmax(Z2)</text>
+<line x1="850" y1="272" x2="130" y2="272" stroke="#e8452c" stroke-width="2.5" marker-end="url(#ar)"/>
+<text x="490" y="294" fill="#ff8f7a" text-anchor="middle">backward: dZ2 = A2 − Y → dW2, db2 → dZ1 = W2ᵀ·dZ2 ⊙ ReLU′(Z1) → dW1, db1</text>
+<text x="120" y="250" fill="#a9b3d9" text-anchor="middle">input X (784)</text>
+<text x="490" y="250" fill="#a9b3d9" text-anchor="middle">hidden A1 (128)</text>
+<text x="860" y="250" fill="#a9b3d9" text-anchor="middle">output A2 (10)</text>
+<text x="305" y="70" fill="#eef1ff" text-anchor="middle">W1: 128×784</text>
+<text x="675" y="70" fill="#eef1ff" text-anchor="middle">W2: 10×128</text>
+</g>
+</svg>
+
+<div class="steps">
+<div class="step"><h3><span class="n">1</span>Forward pass</h3>
+<div class="eq">Z1 = W1·X + b1      (128×m)
+A1 = g(Z1)          ReLU
+Z2 = W2·A1 + b2     (10×m)
+A2 = softmax(Z2)    probabilities
+L  = −(1/m) Σ log A2[y]</div>
+<p>Each layer: weighted sum, then activation. Keep Z and A, because backprop needs them.</p></div>
+<div class="step"><h3><span class="n">2</span>Backward pass</h3>
+<div class="eq">dZ2 = A2 − Y
+dW2 = (1/m) dZ2·A1ᵀ
+db2 = (1/m) Σ dZ2
+dZ1 = W2ᵀ·dZ2 ⊙ g′(Z1)
+dW1 = (1/m) dZ1·Xᵀ
+db1 = (1/m) Σ dZ1</div>
+<p>Chain rule applied layer by layer from the loss back to the input. ⊙ is element-wise. Every gradient has the same shape as its parameter.</p></div>
+<div class="step"><h3><span class="n">3</span>Update</h3>
+<div class="eq">W = W − α·dW
+b = b − α·db
+
+with L2 (weight decay):
+dW += λ·W</div>
+<p>Gradient descent steps against the gradient. α is the learning rate (0.1 in your code). Backprop only computes gradients; the optimizer does the update.</p></div>
+</div>
+
+<div class="cols">
+<div class="c"><h3>The chain rule is the whole idea</h3><p>For one weight: <code>∂L/∂w = ∂L/∂a · ∂a/∂z · ∂z/∂w</code>. Loss depends on the activation, which depends on z, which depends on w. Each factor is local and cheap, and backprop reuses the shared ones (dZ) instead of recomputing them for every weight.</p></div>
+<div class="c"><h3>Why softmax + cross-entropy gives A − Y</h3><p>∂L/∂zₖ = Σⱼ (∂L/∂aⱼ)(∂aⱼ/∂zₖ). With L = −Σ yⱼ log aⱼ and ∂aⱼ/∂zₖ = aⱼ(δⱼₖ − aₖ), everything cancels to aₖ − yₖ. That's why your code never calls a softmax derivative.</p></div>
+<div class="c"><h3>Epoch, batch, iteration</h3><ul><li><b>Batch size</b>: examples per update (64)</li><li><b>Iteration</b>: one forward + backward + update on one batch</li><li><b>Epoch</b>: one pass over all training data</li><li>41,000 images ÷ 64 = 640.6 → <b>641 iterations per epoch</b></li></ul></div>
+<div class="c"><h3>Batch vs mini-batch vs stochastic</h3><ul><li><b>Batch GD</b>: all m examples per step. Smooth, slow, memory-heavy</li><li><b>Stochastic (SGD)</b>: 1 example per step. Noisy, fast updates</li><li><b>Mini-batch</b>: 32–256 examples. Uses GPU well, some helpful noise. What you used</li></ul></div>
+</div>
+</div></section>
+
+<section class="band" id="example"><div class="wrap">
+<h2>Worked example: one neuron, one backprop step</h2>
+<p class="lead">Exams often ask you to compute one update by hand. These are the numbers from slide set 05, where your teacher uses ReLU: z = 0.1, a = 0.1. Change any number; every step recalculates. Loss is L = ½(a − y)². Try α = 0.5 with ReLU: the loss goes <em>up</em>, which answers the slide question "loss rose after the update, what should you check?" (the learning rate).</p>
+<div class="we">
+<div>
+<div class="inputs">
+<div><label for="x1">x₁</label><input id="x1" type="number" step="any" value="1"></div>
+<div><label for="x2">x₂</label><input id="x2" type="number" step="any" value="2"></div>
+<div><label for="w1">w₁</label><input id="w1" type="number" step="any" value="0.5"></div>
+<div><label for="w2">w₂</label><input id="w2" type="number" step="any" value="-0.25"></div>
+<div><label for="bb">b</label><input id="bb" type="number" step="any" value="0.1"></div>
+<div><label for="yt">target y</label><input id="yt" type="number" step="any" value="1"></div>
+<div><label for="lr">learning rate α</label><input id="lr" type="number" step="any" value="0.1"></div>
+<div><label for="ga">activation</label><select id="ga"><option value="relu">ReLU</option><option value="sigmoid">Sigmoid</option><option value="tanh">Tanh</option></select></div>
+</div>
+<div class="btns"><button id="apply">Apply update, step again</button><button id="reset">Reset</button></div>
+<div id="hist"></div>
+</div>
+<div class="calc" id="calc"></div>
+</div>
+</div></section>
+
+<section class="band alt" id="data"><div class="wrap">
+<h2>Datasets: features in, label out, and keep the test set untouched</h2>
+<p class="lead">Slide set 02. A table of data has one row per example and one column per feature.</p>
+<div class="cols">
+<div class="c"><h3>Features and label</h3><p><b>Features</b> are the inputs; the <b>label</b> is the answer used to check and train (supervised learning). <b>Iris</b>: 150 flowers, 3 species, 4 features in cm (sepal and petal length and width); the species is the label, never a feature. <b>MNIST</b>: 28 × 28 = <b>784 pixel features</b>, label = the digit 0–9 (standard set: 60,000 train + 10,000 test).</p></div>
+<div class="c"><h3>Binary and multiclass</h3><p>Binary: 2 classes (is it a 5 or not), sigmoid output. Multiclass: more than 2 (MNIST 10, Iris 3), softmax output.</p></div>
+<div class="c"><h3>Train, validation, test</h3><ul><li><b>Train</b>: fit the weights and biases</li><li><b>Validation</b>: choose the model, the method and when to stop</li><li><b>Test</b>: evaluate once, after choosing. Never train or choose with it</li></ul></div>
+<div class="c"><h3>Data leakage</h3><p>Using information you shouldn't have while training or choosing, so the score looks too good. Example: the same image in train and test. Fix: remove duplicates across sets, and compute anything learned from data (mean, scaling, fill values) on <b>train only</b>, then apply the same rule to validation and test.</p></div>
+<div class="c"><h3>Data cleansing</h3><p>Check duplicates, missing values, units (cm and mm mixed) and label spellings. Look for impossible values such as negative lengths or wrong dates. Find the cause before fixing, record what you did, and keep the same rule for new data. Strange-looking data may still be real.</p></div>
+<div class="c"><h3>Parameters and loss</h3><p><b>Parameters</b> are values inside the model that training changes. <b>Loss</b> measures the error against the label. The loop: input → predict → loss → adjust → repeat. Gradient descent is walking downhill: height = loss, position = parameter values.</p></div>
+</div>
+</div></section>
+
+<section class="band" id="gd"><div class="wrap">
+<h2>Loss measures the error; gradient descent walks it downhill</h2>
+<p class="lead">Slide set 06. Example: predict miles per gallon from car weight with y′ = wx + b. The trained model y′ = 34 − 4.6x predicts 15.6 mpg for a 4,000 lb car.</p>
+<div class="cols">
+<div class="c"><h3>Regression losses</h3><ul><li>L1 = Σ|y − ŷ|, <b>MAE</b> = L1 / N</li><li>L2 = Σ(y − ŷ)², <b>MSE</b> = L2 / N, <b>RMSE</b> = √MSE</li><li>Predict 2, true 5: L1 = 3, L2 = 9. Squaring punishes big errors more</li><li>MSE is pulled towards outliers, MAE less</li><li>x = 2.37: ŷ = 23.1, true 24, L2 = (0.9)² = 0.81</li></ul></div>
+<div class="c"><h3>Which loss for which task</h3><ul><li>Regression (a number): MAE or MSE</li><li>2 classes: sigmoid + binary cross-entropy</li><li>Many classes: softmax + cross-entropy</li></ul><p>BCE with p = 0.8: true 1 → −log 0.8 = 0.22, true 0 → −log 0.2 = 1.61. Logits [2, 1, 0.1] → p = [0.66, 0.24, 0.10]; true 1st class → 0.42, true 3rd → 2.30. The more confidently wrong, the bigger the loss.</p></div>
+<div class="c"><h3>The four steps</h3><ul><li>Start w and b near 0</li><li>Compute the loss</li><li>Find the gradient (the direction the loss rises)</li><li>Step the opposite way: w ← w − α·∂L/∂w, b ← b − α·∂L/∂b</li></ul><p>For MSE: ∂L/∂w = 2·mean((ŷ − y)x), ∂L/∂b = 2·mean(ŷ − y). Repeat until the loss stops falling (convergence). A linear model's loss is a bowl (convex).</p></div>
+<div class="c"><h3>Learning rate α and batch size</h3><p>α is a hyperparameter: step = gradient × α. Too small → very slow. Too big → jumps over the minimum; the loss bounces or grows. Batch 1 = SGD (noisy), small group = mini-batch, everything = full batch. 1,000 examples with batch 100 → 10 updates per epoch.</p></div>
+<div class="c"><h3>Slide check</h3><p>The slide says the minimum is w ≈ −5.44, b ≈ 35.94. For these 7 cars the true minimum is <b>w = −4.57, b = 33.59, MSE = 1.47</b>, which matches the slide's own model 34 − 4.6x. Run the tool below with Momentum or Adam to see it.</p></div>
+</div>
+</div></section>
+
+<section class="band alt" id="opt"><div class="wrap">
+<h2>Optimizers are the rule inside step(): same gradient, different moves</h2>
+<p class="lead">Slide set 07. backward() finds the gradient; the optimizer decides how to step. Run each one on the 7 cars from slide 06. The numbers match your teacher's slides.</p>
+<div class="we">
+<div>
+<div class="fns" id="optbtns" role="group" aria-label="Optimizer presets">
+<button data-o="sgd" data-a="0.01" aria-pressed="true">SGD, α 0.01</button><button data-o="mom" data-a="0.01" aria-pressed="false">Momentum, α 0.01</button><button data-o="adam" data-a="0.5" aria-pressed="false">Adam, α 0.5</button><button data-o="sgd" data-a="0.1" aria-pressed="false">SGD, α 0.1 (too big)</button>
+</div>
+<div class="inputs">
+<div><label for="oo">optimizer</label><select id="oo"><option value="sgd">SGD</option><option value="mom">Momentum (β 0.9)</option><option value="adam">Adam</option></select></div>
+<div><label for="oa">learning rate α</label><input id="oa" type="number" step="any" value="0.01"></div>
+</div>
+<div class="eq" id="orule" style="margin-top:14px"></div>
+<p id="ofinal" class="read"></p>
+</div>
+<div><table><thead><tr><th>Round</th><th>w</th><th>b</th><th>Loss</th></tr></thead><tbody id="otbl"></tbody></table></div>
+</div>
+<div class="cols" style="margin-top:26px">
+<div class="c"><h3>SGD: a person who only sees the ground</h3><p>w = w − α·g. Simplest. Steps shrink as the slope shrinks, so it is slow near the minimum and zig-zags in a narrow valley. Car data, 2,000 rounds: loss <b>4.84</b>.</p></div>
+<div class="c"><h3>Momentum: a ball with inertia</h3><p>v = βv + g, w = w − αv, β = 0.9 keeps 90% of the old direction (β = 0 is SGD). Round 2: v = 0.9(−119.7) + (−85.3) = −193.0, w = 3.13. Fast through gentle slopes, but it overshoots: loss 50.08 in round 3, back up to 132.82 in round 5. 2,000 rounds: <b>1.47</b>.</p></div>
+<div class="c"><h3>Adam: a ball that sets its own step size</h3><p>m = average gradient, v = average gradient², step = α·m̂/(√v̂ + ε), ε = 1e-8 stops division by zero. The first step is exactly α for every parameter (0.5 for both w and b, though their slopes differ 3.5×). No feature scaling needed, but it can still oscillate. 2,000 rounds: <b>1.47</b>.</p></div>
+<div class="c"><h3>Each optimizer needs its own α</h3><p>MNIST, 2 epochs, batch 32: SGD is best at α = 0.1 (0.936), Momentum at 0.01–0.1, Adam at 0.001–0.01 (0.949). Adam at α = 0.1 only reaches 0.418. No method is always best: tune α for each.</p></div>
+<div class="c"><h3>Loss falls, accuracy doesn't move</h3><p>If the correct class's probability rises from 0.40 to 0.60, cross-entropy drops from 0.92 to 0.51, but the predicted class is the same, so accuracy is unchanged. Read both.</p></div>
+<div class="c"><h3>Schedulers</h3><p>They change α during training: <b>warmup</b> raises it slowly at the start, <b>decay</b> lowers it later. Optional; start with a constant α.</p></div>
+</div>
+</div></section>
+
+<section class="band" id="deep"><div class="wrap">
+<h2>Deep learning concepts that come up in exams</h2>
+<div class="cols">
+<div class="c"><h3>Neuron and layers</h3><p>A neuron computes <code>a = g(w·x + b)</code>. A layer is many neurons sharing the same input; a deep network stacks layers so later ones build on features found by earlier ones. <b>Parameters</b> (W, b) are learned; <b>hyperparameters</b> (learning rate, layers, units, batch size, epochs, λ) are chosen by you.</p></div>
+<div class="c"><h3>Counting parameters</h3><p>Each layer has n_in·n_out weights + n_out biases. For 784-128-10: 784·128 + 128 + 128·10 + 10 = <b>101,770</b>. For 1 layer × 10: 7,840 + 10 + 100 + 10 = 7,960.</p></div>
+<div class="c"><h3>Perceptron and XOR</h3><p>A single neuron with a step activation draws one straight line, so it only solves linearly separable problems. XOR needs a hidden layer. The <b>universal approximation theorem</b>: one hidden layer with enough units can approximate any continuous function; depth makes it far more efficient.</p></div>
+<div class="c"><h3>Loss functions</h3><ul><li><b>MSE</b> = (1/m) Σ (ŷ − y)²: regression</li><li><b>Binary cross-entropy</b> = −[y log ŷ + (1−y) log(1−ŷ)]: sigmoid output</li><li><b>Categorical cross-entropy</b> = −Σ yₖ log ŷₖ: softmax output</li></ul></div>
+<div class="c"><h3>Weight initialization</h3><ul><li><b>All zeros</b>: every hidden unit gets the same gradient and stays identical (symmetry). Never do it for weights</li><li><b>Xavier / Glorot</b>: Var(W) = 1/n_in (or 2/(n_in+n_out)) for sigmoid, tanh</li><li><b>He</b>: Var(W) = 2/n_in for ReLU (what <code>train.py</code> uses)</li></ul></div>
+<div class="c"><h3>Learning rate</h3><p>Too high: loss oscillates or explodes, ReLU units can die. Too low: very slow training, may stall. Common fixes: learning-rate decay or schedules, adaptive optimizers.</p></div>
+<div class="c"><h3>Optimizers</h3><ul><li><b>Momentum</b>: v = βv + g; w −= αv, β = 0.9 (your teacher's form). Smooths zig-zags</li><li><b>RMSprop</b>: s = βs + (1−β)g²; w −= αg/√(s+ε). Per-weight step size</li><li><b>Adam</b>: momentum + RMSprop with bias correction; β₁ = 0.9, β₂ = 0.999. Common default</li></ul></div>
+<div class="c"><h3>Underfitting and overfitting</h3><ul><li><b>High train error</b> (high bias, underfitting): bigger network, train longer, better features</li><li><b>Low train error, high dev error</b> (high variance, overfitting): more data, regularization, smaller network, early stopping</li></ul><p>Train, dev (validation) and test sets: tune on dev, report on test once.</p></div>
+<div class="c"><h3>Regularization</h3><ul><li><b>L2</b>: add (λ/2)Σw² to the loss → gradient + λw, shrinks weights ("weight decay")</li><li><b>L1</b>: add λΣ|w| → pushes weights to exactly 0 (sparse)</li><li><b>Dropout</b>: randomly zero units with probability p in training; off at test time (inverted dropout scales by 1/(1−p) during training)</li><li><b>Early stopping</b>, <b>data augmentation</b></li></ul></div>
+<div class="c"><h3>Vanishing and exploding gradients</h3><p>Gradients are products across layers: factors &lt; 1 shrink to 0, factors &gt; 1 blow up. Fixes: ReLU-family activations, He/Xavier init, batch normalization, residual (skip) connections, gradient clipping (exploding), LSTM/GRU gates in RNNs.</p></div>
+<div class="c"><h3>Batch normalization</h3><p>Normalize each unit's Z over the mini-batch: ẑ = (z − μ)/√(σ² + ε), then output γẑ + β (γ, β learned). Allows higher learning rates, less sensitive to init, slight regularizing effect. Uses running averages at test time.</p></div>
+<div class="c"><h3>Depth vs width</h3><p>Width adds capacity per layer; depth lets the network build features hierarchically. Too narrow a layer is a bottleneck that throws away information. Too deep without care trains badly (vanishing gradients). See your own results below.</p></div>
+<div class="c"><h3>CNNs</h3><p>For images: convolution filters slide over the input sharing weights (far fewer parameters than dense layers), pooling shrinks spatial size, then dense layers classify. Output size = (n + 2p − f)/s + 1.</p></div>
+<div class="c"><h3>RNNs and LSTMs</h3><p>For sequences: a hidden state is passed from step to step, h_t = tanh(W·h_{t−1} + U·x_t + b). Plain RNNs suffer vanishing gradients over long sequences; LSTM/GRU gates (sigmoid) control what to keep, forget and output.</p></div>
+</div>
+</div></section>
+
+<section class="band alt" id="results"><div class="wrap">
+<h2>Your week 4 experiments back up the theory</h2>
+<p class="lead">MNIST digit recognizer, 20 epochs, learning rate 0.1, batch 64, L2 = 5×10⁻⁴, same seed. Dev set is 1,000 images, so 0.1% is one image.</p>
+<div class="res">
+<div><h3>Dev error rate by activation (128 units, lower is better)</h3><div id="r1"></div>
+<h3 style="margin-top:22px">Mini-batches until dev accuracy hit 85%</h3><div id="r2"></div>
+<p class="note">Sigmoid's max gradient of 0.25 shows up as 5× slower early learning.</p></div>
+<div><h3>Dev error rate by depth and width (ReLU)</h3><div id="r3"></div>
+<h3 style="margin-top:22px">Training seconds per epoch</h3><div id="r4"></div>
+<p class="note">Width barely changes time on a GPU; each extra layer adds about 0.09 s. Ten units per layer is a bottleneck however deep you go.</p></div>
+</div>
+</div></section>
+
+<section class="band" id="quiz"><div class="wrap">
+<h2>Practice quiz</h2>
+<p class="lead">Pick an answer to see whether it's right and why. <span class="score" id="score">0 / 0</span> <button id="qreset" style="margin-left:10px">Start over</button></p>
+<div class="qz" id="qz"></div>
+</div></section>
+
+<section class="band alt" id="questions"><div class="wrap">
+<h2>Exam-style questions with model answers</h2>
+<p class="lead">Answer out loud or on paper first, then open the model answer.</p>
+<div id="sa"></div>
+</div></section>
+
+<section class="band" id="sheet"><div class="wrap">
+<h2>Formula sheet</h2>
+<div class="sheet"><button id="copy">Copy</button>
+<pre id="sheettext">ACTIVATIONS                         DERIVATIVES
+sigmoid  σ(x) = 1 / (1 + e^−x)      σ'(x) = σ(x)(1 − σ(x))        max 0.25 at x = 0
+tanh     (e^x − e^−x)/(e^x + e^−x)  1 − tanh²(x)                  max 1;  tanh(x) = 2σ(2x) − 1
+ReLU     max(0, x)                  1 if x > 0 else 0
+Leaky    x if x > 0 else αx         1 if x > 0 else α             α ≈ 0.01
+ELU      x if x > 0 else α(e^x − 1) 1 if x > 0 else αe^x
+Swish    x·σ(x)                     σ(x) + xσ(x)(1 − σ(x))
+softmax  e^zk / Σj e^zj             with cross-entropy: dZ = A − Y
+
+FORWARD (layer l)                   BACKWARD (layer l)
+Z[l] = W[l]·A[l−1] + b[l]           dZ[L] = A[L] − Y                (softmax/sigmoid + CE)
+A[l] = g(Z[l])                      dW[l] = (1/m) dZ[l]·A[l−1]ᵀ
+                                    db[l] = (1/m) Σ dZ[l]  (sum over examples)
+                                    dZ[l−1] = W[l]ᵀ·dZ[l] ⊙ g'(Z[l−1])
+
+UPDATE                              W = W − α·dW         b = b − α·db
+L2                                  J = loss + (λ/2)Σ W²  →  dW += λW
+Momentum (slide 07, β = 0.9)        v = βv + dW ;  W −= αv
+RMSprop                             s = βs + (1−β)dW² ; W −= α dW / √(s + ε)
+Adam                                m̂ = m/(1−β1ᵗ), v̂ = v/(1−β2ᵗ) ; W −= α m̂ / (√v̂ + ε)
+
+LOSSES                              MSE = (1/m)Σ(ŷ − y)²
+                                    BCE = −[y log ŷ + (1−y) log(1−ŷ)]
+                                    CE  = −Σk yk log ŷk
+
+INIT                                Xavier Var = 1/n_in   (sigmoid/tanh)
+                                    He     Var = 2/n_in   (ReLU)
+PARAMS per dense layer              n_in·n_out + n_out
+ITERATIONS per epoch                ⌈ m / batch size ⌉
+BATCH NORM                          ẑ = (z − μ)/√(σ² + ε) ;  out = γẑ + β
+CNN output size                     (n + 2p − f)/s + 1</pre></div>
+</div></section>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const sg=x=>1/(1+Math.exp(-x));
+const gelu=x=>0.5*x*(1+Math.tanh(Math.sqrt(2/Math.PI)*(x+0.044715*x**3)));
+const F=[
+ {id:'step',n:'Step',f:x=>x>=0?1:0,d:x=>0,fs:'1 if x ≥ 0, else 0',ds:'0 (undefined at 0)',r:'{0, 1}',z:'No',p:'Gradient is 0 everywhere, so it cannot be trained with backprop',u:'Original perceptron; history questions',good:['Simple yes/no output'],bad:['No gradient','Not differentiable at 0']},
+ {id:'linear',n:'Linear',f:x=>x,d:x=>1,fs:'x',ds:'1',r:'(−∞, ∞)',z:'Yes',p:'Stacked linear layers are still one linear function',u:'Regression output layer',good:['Constant gradient'],bad:['No non-linearity']},
+ {id:'sigmoid',n:'Sigmoid',f:sg,d:x=>sg(x)*(1-sg(x)),fs:'1 / (1 + e⁻ˣ)',ds:'σ(x)(1 − σ(x)), max 0.25',r:'(0, 1)',z:'No',p:'Vanishing gradient, saturates, not zero-centred',u:'Binary output layer, LSTM gates',good:['Output reads as a probability','Smooth'],bad:['Max gradient 0.25','Saturates','Not zero-centred','exp is costly']},
+ {id:'tanh',n:'Tanh',f:Math.tanh,d:x=>1-Math.tanh(x)**2,fs:'(eˣ − e⁻ˣ) / (eˣ + e⁻ˣ)',ds:'1 − tanh²(x), max 1',r:'(−1, 1)',z:'Yes',p:'Still saturates for large |x|',u:'RNN hidden state, small hidden layers',good:['Zero-centred','Stronger gradient than sigmoid'],bad:['Saturates','Vanishing gradient in deep nets']},
+ {id:'relu',n:'ReLU',f:x=>Math.max(0,x),d:x=>x>0?1:0,fs:'max(0, x)',ds:'1 if x > 0, else 0',r:'[0, ∞)',z:'No',p:'Dying ReLU: stuck units output 0 forever',u:'Default for hidden layers',good:['No vanishing gradient for x > 0','Very cheap','Sparse activations'],bad:['Dead units','Not zero-centred','Unbounded output']},
+ {id:'leaky',n:'Leaky ReLU',f:x=>x>0?x:0.1*x,d:x=>x>0?1:0.1,fs:'x if x > 0, else αx',ds:'1 if x > 0, else α',r:'(−∞, ∞)',z:'Roughly',p:'α is one more hyperparameter',u:'When ReLU units die',good:['No dead units','Cheap'],bad:['Small extra cost','α must be chosen'],note:'Plotted with α = 0.1 so the slope is visible; 0.01 is typical.'},
+ {id:'elu',n:'ELU',f:x=>x>0?x:Math.exp(x)-1,d:x=>x>0?1:Math.exp(x),fs:'x if x > 0, else α(eˣ − 1)',ds:'1 if x > 0, else αeˣ',r:'(−α, ∞)',z:'Roughly',p:'exp makes it slower than ReLU',u:'Deeper nets where mean ≈ 0 helps',good:['Smooth','Outputs near zero mean','No dead units'],bad:['exp cost'],note:'Plotted with α = 1.'},
+ {id:'swish',n:'Swish / SiLU',f:x=>x*sg(x),d:x=>sg(x)+x*sg(x)*(1-sg(x)),fs:'x · σ(x)',ds:'σ(x) + x·σ(x)(1 − σ(x))',r:'(≈ −0.28, ∞)',z:'Roughly',p:'More compute than ReLU',u:'Modern CNNs (EfficientNet)',good:['Smooth','Often beats ReLU'],bad:['Costlier']},
+ {id:'gelu',n:'GELU',f:gelu,d:x=>(gelu(x+1e-4)-gelu(x-1e-4))/2e-4,fs:'x · Φ(x) ≈ 0.5x(1 + tanh(√(2/π)(x + 0.0447x³)))',ds:'Φ(x) + x·φ(x)',r:'(≈ −0.17, ∞)',z:'Roughly',p:'More compute than ReLU',u:'Transformers (BERT, GPT)',good:['Smooth','Strong results in transformers'],bad:['Costlier']}
+];
+const SOFT={n:'Softmax',fs:'eᶻᵏ / Σⱼ eᶻʲ',ds:'aₖ(δₖⱼ − aⱼ); with CE: A − Y',r:'(0, 1), sums to 1',z:'n/a',p:'exp overflow without subtracting max',u:'Multi-class output layer'};
+let cur='relu',showD=true,xv=1;
+
+$('#fns').innerHTML=F.map(a=>`<button data-f="${a.id}" aria-pressed="${a.id===cur}">${a.n}</button>`).join('');
+$('#tbl').innerHTML=[...F,SOFT].map(a=>`<tr><td>${a.n}</td><td class="m">${a.fs}</td><td class="m">${a.ds}</td><td class="m">${a.r}</td><td>${a.z}</td><td>${a.p}</td><td>${a.u}</td></tr>`).join('');
+
+const svg=$('#plot'),NS='http://www.w3.org/2000/svg';
+const X0=-5,X1=5,Y0=-1.5,Y1=3;
+function draw(){
+ const W=svg.clientWidth,H=svg.clientHeight,pl=34,pr=12,pt=12,pb=26;
+ const sx=x=>pl+(x-X0)/(X1-X0)*(W-pl-pr),sy=y=>pt+(Y1-y)/(Y1-Y0)*(H-pt-pb);
+ const a=F.find(o=>o.id===cur);
+ let g='';
+ for(let x=X0;x<=X1;x++)g+=`<line x1="${sx(x)}" x2="${sx(x)}" y1="${pt}" y2="${H-pb}" stroke="#26336b"/><text x="${sx(x)}" y="${H-8}" fill="#a9b3d9" font-size="12" text-anchor="middle">${x}</text>`;
+ for(let y=Math.ceil(Y0);y<=Y1;y++)g+=`<line x1="${pl}" x2="${W-pr}" y1="${sy(y)}" y2="${sy(y)}" stroke="#26336b"/><text x="${pl-8}" y="${sy(y)+4}" fill="#a9b3d9" font-size="12" text-anchor="end">${y}</text>`;
+ g+=`<line x1="${pl}" x2="${W-pr}" y1="${sy(0)}" y2="${sy(0)}" stroke="#5b6aa8"/><line x1="${sx(0)}" x2="${sx(0)}" y1="${pt}" y2="${H-pb}" stroke="#5b6aa8"/>`;
+ const path=fn=>{let s='',py=null;for(let i=0;i<=500;i++){const x=X0+(X1-X0)*i/500,y=fn(x);const c=Math.max(Y0-1,Math.min(Y1+1,y));s+=(py===null||Math.abs(y-py)>0.3?'M':'L')+sx(x).toFixed(1)+','+sy(c).toFixed(1);py=y}return s};
+ g+=`<clipPath id="cp"><rect x="${pl}" y="${pt}" width="${W-pl-pr}" height="${H-pt-pb}"/></clipPath><g clip-path="url(#cp)">`;
+ if(showD)g+=`<path d="${path(a.d)}" fill="none" stroke="#4fc1c6" stroke-width="2.5" stroke-dasharray="7 5"/>`;
+ g+=`<path d="${path(a.f)}" fill="none" stroke="#f7e463" stroke-width="3.2"/>`;
+ g+=`<line x1="${sx(xv)}" x2="${sx(xv)}" y1="${pt}" y2="${H-pb}" stroke="#eef1ff" stroke-opacity=".35"/>`;
+ const fy=a.f(xv),dy=a.d(xv);
+ if(fy>=Y0&&fy<=Y1)g+=`<circle cx="${sx(xv)}" cy="${sy(fy)}" r="6" fill="#f7e463"/>`;
+ if(showD&&dy>=Y0&&dy<=Y1)g+=`<circle cx="${sx(xv)}" cy="${sy(dy)}" r="5" fill="#4fc1c6"/>`;
+ g+='</g>';
+ const lx=X1-0.15,fl=Math.min(Y1-0.15,a.f(lx)),dl=Math.min(Y1-0.15,a.d(lx));
+ let fyL=sy(fl)-8,dyL=sy(dl)+18;if(Math.abs(fyL-dyL)<18)dyL=fyL+20;
+ g+=`<text x="${W-pr-6}" y="${Math.max(pt+14,fyL)}" fill="#f7e463" font-size="14" font-weight="700" text-anchor="end">f(x)</text>`;
+ if(showD)g+=`<text x="${W-pr-6}" y="${Math.min(H-pb-6,dyL)}" fill="#4fc1c6" font-size="14" font-weight="700" text-anchor="end">f′(x)</text>`;
+ svg.innerHTML=g;
+ $('#xv').textContent=xv.toFixed(2);
+ $('#rd').innerHTML=`f(${xv.toFixed(2)}) = <b>${fy.toFixed(4)}</b> &nbsp; f′(${xv.toFixed(2)}) = <i>${dy.toFixed(4)}</i>`;
+}
+function info(){
+ const a=F.find(o=>o.id===cur);
+ $('#info').innerHTML=`<h2>${a.n}</h2><dl><dt>Formula</dt><dd class="f">${a.fs}</dd><dt>Derivative</dt><dd class="d">${a.ds}</dd><dt>Range</dt><dd>${a.r}</dd><dt>Zero-centred</dt><dd>${a.z}</dd><dt>Strengths</dt><dd>${a.good.map(t=>`<span class="tag good">${t}</span>`).join('')}</dd><dt>Weaknesses</dt><dd>${a.bad.map(t=>`<span class="tag bad">${t}</span>`).join('')}</dd><dt>Use it for</dt><dd>${a.u}</dd></dl>${a.note?`<p class="note" style="margin-top:12px">${a.note}</p>`:''}`;
+}
+$('#fns').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cur=b.dataset.f;document.querySelectorAll('#fns button').forEach(o=>o.setAttribute('aria-pressed',o===b));info();draw()});
+$('#dtog').addEventListener('click',e=>{showD=!showD;e.currentTarget.setAttribute('aria-pressed',showD);draw()});
+$('#xs').addEventListener('input',e=>{xv=+e.target.value;draw()});
+svg.addEventListener('pointermove',e=>{if(e.buttons!==1&&e.pointerType!=='mouse')return;const r=svg.getBoundingClientRect(),W=r.width;const x=X0+(e.clientX-r.left-34)/(W-46)*(X1-X0);xv=Math.round(Math.max(X0,Math.min(X1,x))*100)/100;$('#xs').value=xv;draw()});
+const plotObs=new ResizeObserver(draw);plotObs.observe(svg);
+info();
+
+/* network diagram */
+{let g='';const cols=[[120,[70,105,140,175,210]],[490,[80,115,150,185,220]],[860,[95,130,165,200]]];
+ for(let c=0;c<2;c++)for(const y1 of cols[c][1])for(const y2 of cols[c+1][1])g+=`<line x1="${cols[c][0]}" y1="${y1}" x2="${cols[c+1][0]}" y2="${y2}" stroke="#3b4fd8" stroke-opacity=".45"/>`;
+ cols.forEach(([x,ys],i)=>ys.forEach((y,j)=>{g+=j===ys.length-2?`<text x="${x}" y="${y+6}" fill="#a9b3d9" font-size="22" text-anchor="middle">⋮</text>`:`<circle cx="${x}" cy="${y}" r="13" fill="${['#3b4fd8','#4fc1c6','#f7e463'][i]}" stroke="#0b1433" stroke-width="2"/>`}));
+ $('#net').innerHTML=g;}
+
+/* worked example */
+const ACT={sigmoid:[sg,x=>sg(x)*(1-sg(x)),'σ(z)','a(1 − a)'],tanh:[Math.tanh,x=>1-Math.tanh(x)**2,'tanh(z)','1 − a²'],relu:[x=>Math.max(0,x),x=>x>0?1:0,'max(0, z)','1 if z > 0 else 0']};
+const ids=['x1','x2','w1','w2','bb','yt','lr'];
+const DEF={x1:1,x2:2,w1:0.5,w2:-0.25,bb:0.1,yt:1,lr:0.1};
+let hist=[];
+const n=v=>Number.isFinite(v)?(Math.abs(v)<1e-4&&v!==0?v.toExponential(3):(+v.toFixed(6)).toString()):'—';
+function comp(){
+ const v={};ids.forEach(k=>v[k]=parseFloat($('#'+k).value));
+ const [g,gd,gs,gds]=ACT[$('#ga').value];
+ const z=v.w1*v.x1+v.w2*v.x2+v.bb,a=g(z),L=0.5*(a-v.yt)**2;
+ const dLa=a-v.yt,dadz=gd(z),dz=dLa*dadz;
+ const dw1=dz*v.x1,dw2=dz*v.x2,db=dz;
+ const nw1=v.w1-v.lr*dw1,nw2=v.w2-v.lr*dw2,nb=v.bb-v.lr*db;
+ const z2=nw1*v.x1+nw2*v.x2+nb,a2=g(z2),L2=0.5*(a2-v.yt)**2;
+ return {v,z,a,L,dLa,dadz,dz,dw1,dw2,db,nw1,nw2,nb,a2,L2,gs,gds};
+}
+function show(){
+ const r=comp(),v=r.v;
+ const R=(k,f,val)=>`<div class="row"><span class="k">${k}</span><span class="m">${f}</span><span class="v">${n(val)}</span></div>`;
+ $('#calc').innerHTML=
+ `<div class="row h">1 · Forward</div>`+
+ R('z = w₁x₁ + w₂x₂ + b',`${n(v.w1)}·${n(v.x1)} + ${n(v.w2)}·${n(v.x2)} + ${n(v.bb)}`,r.z)+
+ R('a = '+r.gs,'activation of z',r.a)+
+ R('L = ½(a − y)²',`½(${n(r.a)} − ${n(v.yt)})²`,r.L)+
+ `<div class="row h b">2 · Backward (chain rule)</div>`+
+ R('∂L/∂a = a − y','',r.dLa)+
+ R('∂a/∂z = '+r.gds,'derivative of activation',r.dadz)+
+ R('∂L/∂z = ∂L/∂a · ∂a/∂z',`${n(r.dLa)} × ${n(r.dadz)}`,r.dz)+
+ R('∂L/∂w₁ = ∂L/∂z · x₁',`${n(r.dz)} × ${n(v.x1)}`,r.dw1)+
+ R('∂L/∂w₂ = ∂L/∂z · x₂',`${n(r.dz)} × ${n(v.x2)}`,r.dw2)+
+ R('∂L/∂b = ∂L/∂z','',r.db)+
+ `<div class="row h">3 · Update (α = ${n(v.lr)})</div>`+
+ R('w₁ ← w₁ − α·∂L/∂w₁',`${n(v.w1)} − ${n(v.lr)}·${n(r.dw1)}`,r.nw1)+
+ R('w₂ ← w₂ − α·∂L/∂w₂',`${n(v.w2)} − ${n(v.lr)}·${n(r.dw2)}`,r.nw2)+
+ R('b ← b − α·∂L/∂b',`${n(v.bb)} − ${n(v.lr)}·${n(r.db)}`,r.nb)+
+ R('new loss','after one step',r.L2);
+ $('#hist').textContent=hist.length?'Loss by step: '+hist.map((l,i)=>`${i}: ${n(l)}`).join('  →  ')+`  →  ${hist.length}: ${n(r.L)}`:'';
+}
+ids.forEach(k=>$('#'+k).addEventListener('input',()=>{hist=[];show()}));
+$('#ga').addEventListener('change',()=>{hist=[];show()});
+$('#apply').addEventListener('click',()=>{const r=comp();hist.push(r.L);$('#w1').value=+r.nw1.toFixed(6);$('#w2').value=+r.nw2.toFixed(6);$('#bb').value=+r.nb.toFixed(6);show()});
+$('#reset').addEventListener('click',()=>{ids.forEach(k=>$('#'+k).value=DEF[k]);$('#ga').value='relu';hist=[];show()});
+show();
+
+/* results */
+const bars=(el,rows,max,unit,dec)=>{const best=Math.min(...rows.map(r=>r[1])),worst=Math.max(...rows.map(r=>r[1]));$(el).innerHTML=rows.map(([k,v])=>`<div class="bar ${v===best?'hi':v===worst?'lo':''}"><span>${k}</span><span class="t"><span style="width:${v/max*100}%"></span></span><span class="val">${v.toFixed(dec)}${unit}</span></div>`).join('')};
+bars('#r1',[['Sigmoid',6.5],['Tanh',2.7],['ReLU',2.7],['Leaky ReLU',2.8]],7,'%',1);
+bars('#r2',[['Sigmoid',350],['Tanh',70],['ReLU',70],['Leaky ReLU',70]],360,'',0);
+bars('#r3',[['1 × 10',7.6],['2 × 10',8.3],['3 × 10',9.1],['1 × 100',2.9],['2 × 100',2.2],['3 × 100',3.1]],9.5,'%',1);
+bars('#r4',[['1 × 10',0.27],['2 × 10',0.35],['3 × 10',0.44],['1 × 100',0.27],['2 × 100',0.37],['3 × 100',0.46]],0.5,' s',2);
+
+/* optimizers on the 7 cars */
+{
+const CX=[3.5,3.69,3.44,3.43,4.34,4.42,2.37],CY=[18,15,18,16,15,14,24];
+const mean=a=>a.reduce((s,v)=>s+v,0)/a.length;
+const lossg=(w,b)=>{const e=CX.map((x,i)=>w*x+b-CY[i]);return [mean(e.map(v=>v*v)),2*mean(e.map((v,i)=>v*CX[i])),2*mean(e)]};
+const RULE={sgd:'w = w − α·g',mom:'v = 0.9·v + g\nw = w − α·v',adam:'m = 0.9·m + 0.1·g\nv = 0.999·v + 0.001·g²\nw = w − α·m̂ / (√v̂ + 1e-8)'};
+function run(o,a,n){let w=0,b=0,vw=0,vb=0,mw=0,mb=0,sw=0,sb=0;const rows=[];
+ for(let t=1;t<=n;t++){const [L,gw,gb]=lossg(w,b);rows.push([t,w,b,L]);if(!Number.isFinite(L)||L>1e12)break;
+  if(o==='sgd'){w-=a*gw;b-=a*gb}
+  else if(o==='mom'){vw=0.9*vw+gw;vb=0.9*vb+gb;w-=a*vw;b-=a*vb}
+  else{mw=0.9*mw+0.1*gw;mb=0.9*mb+0.1*gb;sw=0.999*sw+0.001*gw*gw;sb=0.999*sb+0.001*gb*gb;const c1=1-0.9**t,c2=1-0.999**t;w-=a*(mw/c1)/(Math.sqrt(sw/c2)+1e-8);b-=a*(mb/c1)/(Math.sqrt(sb/c2)+1e-8)}}
+ return {rows,w,b}}
+const f2=v=>Number.isFinite(v)?(Math.abs(v)>=1e6?v.toExponential(2):v.toFixed(2)):'—';
+function show(){const o=document.querySelector('#oo').value,a=parseFloat(document.querySelector('#oa').value);
+ document.querySelector('#orule').textContent=RULE[o];
+ if(!(a>0)){document.querySelector('#otbl').innerHTML='';document.querySelector('#ofinal').textContent='Enter a learning rate above 0.';return}
+ const r=run(o,a,6);document.querySelector('#otbl').innerHTML=r.rows.map(([t,w,b,L])=>`<tr><td>${t}</td><td class="m">${f2(w)}</td><td class="m">${f2(b)}</td><td class="m">${f2(L)}</td></tr>`).join('');
+ const R=run(o,a,2000),L=lossg(R.w,R.b)[0];
+ document.querySelector('#ofinal').textContent=Number.isFinite(L)&&L<1e9?`After 2,000 rounds: loss ${L.toFixed(2)}, w = ${R.w.toFixed(2)}, b = ${R.b.toFixed(2)}`:'After 2,000 rounds: the loss blew up. α is too big.'}
+document.querySelector('#optbtns').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;document.querySelector('#oo').value=b.dataset.o;document.querySelector('#oa').value=b.dataset.a;document.querySelectorAll('#optbtns button').forEach(x=>x.setAttribute('aria-pressed',x===b));show()});
+['#oo','#oa'].forEach(id=>document.querySelector(id).addEventListener('input',()=>{document.querySelectorAll('#optbtns button').forEach(x=>x.setAttribute('aria-pressed','false'));show()}));
+show();
+}
+
+/* quiz */
+const Q=[
+ ['Why must hidden layers use a non-linear activation?',['To make training faster','Otherwise the whole network collapses into one linear function','To keep outputs between 0 and 1','To reduce the number of parameters'],1,'W2(W1x + b1) + b2 is still just Wx + b. Without non-linearity, depth adds nothing.'],
+ ['What is the maximum value of the sigmoid derivative?',['1','0.5','0.25','It has no maximum'],2,'σ′(x) = σ(x)(1 − σ(x)), largest at x = 0 where σ = 0.5: 0.5 × 0.5 = 0.25.'],
+ ['Which activation can produce "dead" neurons?',['Sigmoid','Tanh','ReLU','Softmax'],2,'For x ≤ 0 ReLU outputs 0 with gradient 0; a unit whose input is always negative never updates again.'],
+ ['Best output activation for classifying digits 0–9?',['ReLU','Sigmoid','Softmax','Linear'],2,'Softmax gives 10 probabilities that sum to 1; pair it with categorical cross-entropy.'],
+ ['With softmax + cross-entropy, ∂L/∂Z of the output layer is…',['A(1 − A)','A − Y','Y − A','W·A'],1,'The softmax Jacobian and the log cancel, leaving A − Y. That is dZ2 in train.py.'],
+ ['Range of tanh?',['(0, 1)','[0, ∞)','(−1, 1)','(−∞, ∞)'],2,'tanh is zero-centred with outputs in (−1, 1); tanh(x) = 2σ(2x) − 1.'],
+ ['41,000 training images, batch size 64. Iterations per epoch?',['64','640','641','41,000'],2,'41,000 / 64 = 640.6, and the last partial batch still counts: ⌈640.6⌉ = 641.'],
+ ['Train accuracy 99%, dev accuracy 90%. What is the problem?',['Underfitting','Overfitting (high variance)','Learning rate too low','Vanishing gradient'],1,'A big gap between train and dev means the model memorises training data. Use regularization, more data or early stopping.'],
+ ['L2 regularization adds what to the weight gradient?',['λ·sign(W)','λ·W','λ','W²'],1,'The penalty (λ/2)ΣW² has derivative λW, which pulls every weight toward 0 each step ("weight decay").'],
+ ['Which initialization is designed for ReLU?',['All zeros','Xavier: Var = 1/n_in','He: Var = 2/n_in','Uniform between 0 and 1'],2,'He initialization doubles the variance because ReLU zeroes about half its inputs.'],
+ ['What happens if all weights are initialised to 0?',['Training is faster','Every hidden unit learns the same thing','Gradients explode','Nothing, biases fix it'],1,'Identical units get identical gradients, so the symmetry is never broken.'],
+ ['What does backpropagation itself do?',['Updates the weights','Computes the gradient of the loss for every parameter','Chooses the learning rate','Normalises the inputs'],1,'Backprop computes gradients with the chain rule; the optimizer (gradient descent, Adam) uses them to update.'],
+ ['Loss jumps around and grows during training. Most likely cause?',['Learning rate too high','Too few epochs','Batch size too large','Using ReLU'],0,'Steps overshoot the minimum. Lower the learning rate or use a schedule.'],
+ ['How many parameters in a 784-128-10 dense network?',['100,352','101,632','101,770','1,280'],2,'784·128 + 128 + 128·10 + 10 = 100,352 + 128 + 1,280 + 10 = 101,770.'],
+ ['Derivative of Leaky ReLU (α = 0.01) for x < 0?',['0','0.01','1','x'],1,'The small slope α keeps a gradient flowing for negative inputs, so units cannot die.'],
+ ['Adam combines which two ideas?',['Dropout and batch norm','Momentum and RMSprop','L1 and L2','SGD and batch GD'],1,'Adam keeps a moving average of gradients (momentum) and of squared gradients (RMSprop), with bias correction.'],
+ ['Dropout at test time is…',['Applied with the same p','Turned off','Applied with p doubled','Applied only to the output layer'],1,'Dropout is only for training. Inverted dropout scales during training so nothing changes at test time.'],
+ ['Which of these is a hyperparameter, not a learned parameter?',['Weights W1','Bias b2','Learning rate','Batch norm γ'],2,'You choose the learning rate; W, b and γ are learned by gradient descent.'],
+ ['A single perceptron cannot learn…',['AND','OR','XOR','NOT'],2,'XOR is not linearly separable; you need at least one hidden layer.'],
+ ['Why subtract max(z) inside softmax?',['To make outputs sum to 1','To avoid overflow in exp','To speed up training','To make it differentiable'],1,'e^z overflows for large z. Subtracting a constant from every z leaves softmax unchanged.'],
+ ['In Iris, the species name is…',['A feature','The label','A parameter','A hyperparameter'],1,'The 4 measurements are features; the species is the answer (label) used in supervised learning.'],
+ ['Computing the scaling mean from train + test data is…',['Data cleansing','Data leakage','Regularization','Fine'],1,'Test information leaks into training. Compute it on train only, then apply the same rule to validation and test.'],
+ ['True 5, predicted 2. L1 and L2 losses?',['3 and 3','3 and 9','−3 and 9','9 and 3'],1,'L1 = |5 − 2| = 3, L2 = (5 − 2)² = 9. Squaring punishes big errors more, so MSE is pulled by outliers.'],
+ ['w = 2, gradient = 4, α = 0.1. New w?',['2.4','1.6','1.8','0.4'],1,'w − α·gradient = 2 − 0.4 = 1.6 (slide set 05).'],
+ ['Your teacher\'s Momentum update is…',['v = βv + g; w = w − αv','w = w − αg','w = w − α·m̂/(√v̂ + ε)','v = g²; w = w − v'],0,'Slide set 07 with β = 0.9. Round 2 on the cars: v = 0.9(−119.7) + (−85.3) = −193.0, w = 3.13.'],
+ ['Why does Adam\'s first step equal α for every parameter?',['Because ε is tiny','Because m̂ = g and √v̂ = |g| at t = 1','Because β₂ = 0.999','It does not'],1,'After bias correction m̂/√v̂ = g/|g| = ±1, so the step is α. On the slide w and b both move 0.5.'],
+ ['Adam at α = 0.1 got 0.418 on MNIST, SGD at 0.1 got 0.936. Conclusion?',['Adam is bad','Each optimizer needs its own α','Train longer','Use full batch'],1,'Adam works best at 0.001–0.01. Tune α separately for each optimizer.']
+];
+let ans={};
+function quiz(){
+ $('#qz').innerHTML=Q.map(([q,o,a,e],i)=>`<div class="q${ans[i]!=null?' done':''}" id="q${i}"><p>${i+1}. ${q}</p><div class="opts">${o.map((t,j)=>`<button data-q="${i}" data-o="${j}" class="${ans[i]!=null?(j===a?'right':j===ans[i]?'wrong':''):''}">${t}</button>`).join('')}</div><div class="ex">${ans[i]===a?'Correct. ':'Answer: '+o[a]+'. '}${e}</div></div>`).join('');
+ const k=Object.keys(ans);$('#score').textContent=`${k.filter(i=>ans[i]===Q[i][2]).length} / ${k.length}`;
+}
+$('#qz').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.q;if(ans[i]!=null)return;ans[i]=+b.dataset.o;quiz();$('#q'+i+' button')?.focus()});
+$('#qreset').addEventListener('click',()=>{ans={};quiz()});
+quiz();
+
+/* short answer */
+const SA=[
+ ['Explain forward propagation and backpropagation in a neural network.','<p><b>Forward:</b> input passes layer by layer; each layer computes Z = W·A_prev + b, then A = g(Z). The output layer gives predictions and the loss compares them with the labels.</p><p><b>Backward:</b> starting from the loss, apply the chain rule layer by layer from output to input to get ∂L/∂W and ∂L/∂b for every layer, reusing dZ from the layer above: dZ[l−1] = W[l]ᵀ dZ[l] ⊙ g′(Z[l−1]).</p><p><b>Update:</b> W ← W − α·dW. Repeat for every mini-batch, for many epochs.</p>'],
+ ['Derive the derivative of the sigmoid function.','<p>σ(x) = (1 + e⁻ˣ)⁻¹. Then σ′(x) = e⁻ˣ / (1 + e⁻ˣ)².</p><p>Write it as [1/(1 + e⁻ˣ)] · [e⁻ˣ/(1 + e⁻ˣ)]. The second factor is 1 − 1/(1 + e⁻ˣ) = 1 − σ(x).</p><p>So σ′(x) = σ(x)(1 − σ(x)), with a maximum of 0.25 at x = 0.</p>'],
+ ['Compare sigmoid, tanh and ReLU as hidden-layer activations.','<p><b>Sigmoid:</b> range (0,1), max gradient 0.25, saturates, not zero-centred → vanishing gradients, slow training.</p><p><b>Tanh:</b> range (−1,1), zero-centred, max gradient 1, still saturates.</p><p><b>ReLU:</b> gradient exactly 1 for x &gt; 0 (no vanishing), very cheap, sparse; but units can die and outputs are unbounded.</p><p>In your MNIST runs: sigmoid 93.5% dev, tanh 97.3%, ReLU 97.3%; sigmoid needed 5× more batches to reach 85%.</p>'],
+ ['What are vanishing and exploding gradients, and how do you fix them?','<p>Backprop multiplies one factor per layer (weights × activation derivative). If those are mostly below 1 the gradient shrinks exponentially toward 0 in early layers (vanishing); above 1 it grows exponentially (exploding).</p><p>Fixes: ReLU-family activations, He/Xavier init, batch normalization, residual connections, gradient clipping for exploding, LSTM/GRU for sequences.</p>'],
+ ['Why can\'t you initialise all weights to zero? What should you do instead?','<p>All hidden units would compute the same output and receive the same gradient, so they stay identical forever (symmetry problem) and the layer acts like one unit.</p><p>Use small random values scaled to the layer size: Xavier (Var = 1/n_in) for sigmoid/tanh, He (Var = 2/n_in) for ReLU. Biases can start at 0.</p>'],
+ ['Explain batch, stochastic and mini-batch gradient descent.','<p><b>Batch:</b> gradient over all m examples per step: accurate, smooth, slow and memory-heavy.</p><p><b>Stochastic:</b> one example per step: many cheap, noisy updates; noise can help escape poor minima but never settles exactly.</p><p><b>Mini-batch:</b> 32–256 examples: a balance; uses vectorised GPU maths. Iterations per epoch = ⌈m / batch size⌉.</p>'],
+ ['What is overfitting? List ways to prevent it.','<p>The model fits training data (including noise) much better than new data: low training error, high dev/test error.</p><p>Prevent with: more data or data augmentation, L2/L1 regularization, dropout, early stopping, a smaller network, batch normalization.</p>'],
+ ['Why is softmax combined with cross-entropy loss?','<p>Softmax gives a probability distribution; cross-entropy −Σ yₖ log aₖ heavily punishes confident wrong answers. Their combined gradient simplifies to A − Y, which is cheap, numerically stable and does not vanish when the prediction is badly wrong (unlike MSE with sigmoid/softmax).</p>'],
+ ['Does a deeper network always perform better? Use evidence.','<p>No. Depth helps only when each layer has enough capacity, and it costs time. In your runs with ReLU: at 100 units, 2 layers reached 97.8% dev vs 97.1% for 1 layer, but 3 layers ended at 96.9%. At 10 units, adding layers made it worse (92.4% → 90.9%) because each narrow layer is a bottleneck. Each extra layer also added about 0.09 s per epoch.</p>'],
+ ['What do the learning rate and the number of epochs control? What goes wrong if each is set badly?','<p><b>Learning rate α:</b> step size of each update. Too high → overshoots, oscillates or diverges, can kill ReLU units. Too low → very slow convergence.</p><p><b>Epochs:</b> passes over the training data. Too few → underfitting. Too many → overfitting and wasted time; use early stopping on the dev set.</p>'],
+ ['Teacher (set 04): when comparing activation functions, what must stay the same?','<p>Everything except the activation: data and split, network size, initialization and seed, learning rate, batch size, epochs, loss and optimizer, and the way you measure (same accuracy target, same timing).</p>'],
+ ['Teacher (set 05): if the loss goes up after updating the weights, what should you check?','<p>The learning rate first (too big overshoots: on the cars α = 0.1 grows the loss 303 → 973). Then the update sign (w − α·g, not +), the gradients (gradient check), and the data (labels match, features scaled). With SGD or Momentum one step can rise temporarily, so look at the trend.</p>'],
+ ['Teacher (set 05): adding layers made training better but validation worse. What does that mean?','<p>Overfitting: the bigger model memorises the training data. Keep the smaller model, or add regularization, more data or early stopping. Choose by validation, not training loss.</p>'],
+ ['Compare SGD, Momentum and Adam.','<p><b>SGD</b> w = w − αg: simplest, slow near the minimum, zig-zags (cars: 4.84 after 2,000 rounds). <b>Momentum</b> v = βv + g, w = w − αv: faster, can overshoot (cars: 1.47). <b>Adam</b> w = w − α·m̂/(√v̂ + ε): an adaptive step for each parameter, needs a small α (cars: 1.47). Each needs its own learning rate.</p>']
+];
+$('#sa').innerHTML=SA.map(([q,a])=>`<details><summary>${q}</summary><div>${a}</div></details>`).join('');
+
+$('#copy').addEventListener('click',async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText($('#sheettext').textContent);b.textContent='Copied'}catch(err){b.textContent='Select and copy'}setTimeout(()=>b.textContent='Copy',1600)});
+}
+</script>
+</body>
+</html>

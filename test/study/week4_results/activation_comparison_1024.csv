@@ -1,0 +1,5 @@
+Activation,Train loss,Train acc,Dev acc,Best dev acc,Epoch to 85% dev,Batches to 85%,Epochs to 85% (exact),Epoch to 97% dev,Dead units,Time (s)
+Sigmoid,0.2426,0.9313,0.92,0.92,2,360,0.562,-,0%,7.1
+Tanh,0.066,0.984,0.968,0.971,1,50,0.078,19,0%,8.0
+ReLU,0.0357,0.9946,0.974,0.975,1,60,0.094,6,0%,6.3
+Leaky ReLU,0.0361,0.9944,0.973,0.975,1,60,0.094,6,0%,7.4
